@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --color-canvas: var(--surface-canvas);
+  --color-step: var(--surface-step);
+  --color-card: var(--surface-card);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-secondary);
+  --color-border-ink: var(--border-ink);
+
+  --color-state-new: var(--state-new-bg);
+  --color-state-ready: var(--state-ready-bg);
+  --color-state-running: var(--state-running-bg);
+  --color-state-waiting: var(--state-waiting-bg);
+  --color-state-terminated: var(--state-terminated-bg);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.cache-steps-bg {
+  background-color: var(--surface-canvas);
+  background-image:
+    linear-gradient(to right, var(--surface-step-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--surface-step-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.cpu-cache-steps {
+  background-color: var(--state-running-bg);
+  background-image:
+    linear-gradient(90deg, var(--cpu-step-tile) 16px, transparent 16px),
+    linear-gradient(180deg, var(--cpu-step-tile) 16px, transparent 16px);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

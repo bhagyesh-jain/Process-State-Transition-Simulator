@@ -1,0 +1,62 @@
+/* CacheOS — Pastel Kernel / Cache Steps Design Tokens */
+
+:root {
+  /* Surfaces */
+  --surface-canvas: #FBF9F4;
+  --surface-step: #F3EFE6;
+  --surface-step-line: #E5DEC9;
+  --surface-card: #FFFFFF;
+
+  /* Ink & Structural Borders */
+  --ink-primary: #181A1F;
+  --ink-secondary: #4B5160;
+  --border-ink: #1E222B;
+  --shadow-step: #D7D0C1;
+  --focus-ring: #1E222B;
+
+  /* Process State Pastels (High-Contrast >= 4.5:1 Ink) */
+  --state-new-bg: #DDF0FF;
+  --state-new-border: #2F74B5;
+  --state-new-ink: #0E3254;
+
+  --state-ready-bg: #D8F5E3;
+  --state-ready-border: #247D4C;
+  --state-ready-ink: #0D3A21;
+
+  --state-running-bg: #FFF0C2;
+  --state-running-border: #B87B0A;
+  --state-running-ink: #472E00;
+  --state-running-core: #FFE28A;
+
+  --state-waiting-bg: #EAE4FF;
+  --state-waiting-border: #5E4FA2;
+  --state-waiting-ink: #231A52;
+
+  --state-terminated-bg: #FADCE6;
+  --state-terminated-border: #A13E60;
+  --state-terminated-ink: #4A1427;
+
+  /* CPU Chamber Stepped Cache-Block Motif */
+  --cpu-step-tile: #F7E19C;
+
+  /* Validation & Action Feedback */
+  --feedback-error-bg: #FFD6D6;
+  --feedback-error-border: #B83232;
+  --feedback-error-ink: #571010;
+
+  --feedback-valid-bg: #E2F7EC;
+  --feedback-valid-border: #247D4C;
+  --feedback-valid-ink: #0D3A21;
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Stepped Geometry */
+  --radius-chamber: 12px;
+  --radius-card: 8px;
+  --radius-chip: 4px;
+  --border-width: 2px;
+  --shadow-offset: 3px 3px 0px var(--shadow-step);
+  --shadow-offset-sm: 2px 2px 0px var(--shadow-step);
+}
