@@ -15,10 +15,10 @@ export function ControlDeck({ onTriggerEvent, lastFeedback }) {
   return (
     <section
       aria-label="Kernel event controls and transition feedback"
-      className="border-2 p-4"
+      className="blueprint-panel border p-4"
       style={{
         backgroundColor: 'var(--surface-card)',
-        borderColor: 'var(--border-ink)',
+        borderColor: 'var(--border-subtle)',
         borderRadius: 'var(--radius-chamber)',
         boxShadow: 'var(--shadow-offset)',
       }}
@@ -28,7 +28,7 @@ export function ControlDeck({ onTriggerEvent, lastFeedback }) {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold tracking-tight">Kernel Event Controls</h2>
             <span className="font-mono text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-              ALL BUTTONS ACTIVE
+              ALL SIGNALS ENABLED
             </span>
           </div>
 
@@ -38,7 +38,7 @@ export function ControlDeck({ onTriggerEvent, lastFeedback }) {
                 key={event}
                 type="button"
                 onClick={() => onTriggerEvent(event)}
-                className="min-h-[48px] cursor-pointer border-2 px-3 py-2 text-left transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
+                className="min-h-[48px] cursor-pointer border px-3 py-2 text-left transition-colors duration-150 hover:bg-[var(--surface-panel-alt)]"
                 style={{
                   backgroundColor: 'var(--surface-step)',
                   borderColor: 'var(--border-ink)',
@@ -59,18 +59,19 @@ export function ControlDeck({ onTriggerEvent, lastFeedback }) {
         <div
           role="status"
           aria-live="polite"
-          className="flex-1 border-2 p-3.5"
+          className="flex-1 border p-3.5"
           style={{
             backgroundColor: !lastFeedback
-              ? 'var(--surface-step)'
+              ? 'var(--surface-panel-alt)'
               : isError
                 ? 'var(--feedback-error-bg)'
                 : 'var(--feedback-valid-bg)',
             borderColor: !lastFeedback
-              ? 'var(--border-ink)'
+              ? 'var(--border-subtle)'
               : isError
                 ? 'var(--feedback-error-border)'
                 : 'var(--feedback-valid-border)',
+            borderLeftWidth: '4px',
             color: !lastFeedback
               ? 'var(--ink-primary)'
               : isError
@@ -81,10 +82,10 @@ export function ControlDeck({ onTriggerEvent, lastFeedback }) {
         >
           {!lastFeedback ? (
             <div>
-              <p className="font-mono text-xs font-bold">KERNEL STATUS · READY</p>
+              <p className="font-mono text-xs font-bold">KERNEL BUS · READY</p>
               <p className="mt-1 text-sm font-medium">
-                Create a process or click Guided Demo, select any process card, and trigger an
-                event to inspect valid or blocked transitions.
+                Create a process or load Guided Demo, select any process card, and trigger a
+                kernel event to test valid or invalid transitions.
               </p>
             </div>
           ) : (

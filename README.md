@@ -6,8 +6,9 @@
 CacheOS is an interactive, browser-based OS process lifecycle laboratory built with Vite, React, JavaScript, and Tailwind CSS. It models the 5-state process lifecycle (`New`, `Ready`, `Running`, `Waiting/Blocked`, `Terminated`) driven by 7 kernel events (`create`, `admit`, `dispatch`, `timeout`, `I/O request`, `I/O complete`, `exit`), enforcing strict transition validation in a pure JavaScript engine.
 
 ## Design Direction
-- **Theme:** Pastel Kernel / Cache Steps — warm chalk paper canvas with stepped pixel accents, crisp ink borders, high-contrast pastel state chambers, and monospace telemetry.
-- **Layout:** Asymmetric interlocking bento architecture featuring a tall central CPU (`Running`) chamber, side `Ready` queue, process details & action controls, and a bottom chronological event timeline.
+- **Theme:** Technical Blueprint — off-white engineering drafting paper (`#F5F7FA`) with major/minor blueprint grid lines, ink navy typography, thin crisp borders, technical corner ticks, and restrained state accents.
+- **Modes:** `Simulate` (interactive bento lifecycle lab), `Learn Map` (interactive SVG state-transition diagram with pan/zoom and token animation), and `Story Mode` (guided step-by-step walkthrough of `P1`).
+- **Layout:** Asymmetric interlocking bento architecture featuring a tall central CPU (`Running`) chamber, left `New` & `Ready` FIFO queue, right `Waiting/Blocked`, `Terminated`, & PCB inspector, and bottom event controls + chronological timeline.
 
 ## Architecture Overview
 - `src/engine/` — Pure JavaScript finite state machine (`processStateMachine.js`) decoupled from React. Validates transitions and returns clear explanations + allowed next events for invalid actions.

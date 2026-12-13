@@ -15,14 +15,15 @@ export function ProcessCard({ process, isSelected, onSelect, queueIndex = null }
       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
       onClick={() => onSelect(process.pid)}
       aria-pressed={isSelected}
-      className="w-full cursor-pointer border-2 px-3 py-2.5 text-left transition-transform duration-150 hover:-translate-y-0.5"
+      className="w-full cursor-pointer border px-3 py-2.5 text-left transition-colors duration-150"
       style={{
-        backgroundColor: 'var(--surface-card)',
-        borderColor: isSelected ? 'var(--border-ink)' : visual.border,
+        backgroundColor: isSelected ? 'var(--surface-panel-alt)' : 'var(--surface-card)',
+        borderColor: isSelected ? 'var(--border-ink)' : 'var(--border-subtle)',
+        borderWidth: isSelected ? '2px' : '1px',
+        borderLeftWidth: '4px',
+        borderLeftColor: visual.border,
         borderRadius: 'var(--radius-card)',
-        boxShadow: isSelected
-          ? '3px 3px 0px var(--border-ink)'
-          : 'var(--shadow-offset-sm)',
+        boxShadow: isSelected ? 'var(--shadow-offset)' : 'var(--shadow-offset-sm)',
         color: 'var(--ink-primary)',
       }}
     >
@@ -47,7 +48,7 @@ export function ProcessCard({ process, isSelected, onSelect, queueIndex = null }
             className="tabular-nums shrink-0 border px-1.5 py-0.5 font-mono text-[11px] font-bold"
             style={{
               backgroundColor: queueIndex === 0 ? visual.bg : 'var(--surface-step)',
-              borderColor: queueIndex === 0 ? visual.border : 'var(--border-ink)',
+              borderColor: queueIndex === 0 ? visual.border : 'var(--border-subtle)',
               color: queueIndex === 0 ? visual.ink : 'var(--ink-secondary)',
               borderRadius: 'var(--radius-chip)',
             }}

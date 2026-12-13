@@ -1,33 +1,34 @@
-# Design System — Pastel Kernel / Cache Steps
+# Design System — Technical Blueprint
 
 ## Visual Direction
-**Pastel Kernel / Cache Steps** combines warm chalk drafting-paper surfaces with crisp 2px kernel-ink borders, subtle stepped/pixel background motifs, and distinct pastel state chambers. Every color pairing is calibrated for >= 4.5:1 WCAG AA text contrast.
+**Technical Blueprint** frames CacheOS as a serious third-year systems-engineering laboratory instrument: off-white drafting paper (`#F5F7FA`) ruled with major/minor blueprint grid lines, ink-navy typography, white and light blue-grey panels, thin crisp borders, corner registration marks, and measurement ticks. Every pairing maintains >= 4.5:1 WCAG AA contrast.
 
 ## Core Palette Tokens
 | Token | Hex | Role |
 |-------|-----|------|
-| `--surface-canvas` | `#FBF9F4` | Warm chalk paper page ground |
-| `--surface-step` | `#F3EFE6` | Recessed stepped background & timeline track |
-| `--surface-card` | `#FFFFFF` | Primary panel surface |
-| `--ink-primary` | `#181A1F` | Primary headings, labels, PIDs |
-| `--ink-secondary` | `#4B5160` | Supporting descriptions & metadata |
-| `--border-ink` | `#1E222B` | Crisp structural chamber borders |
-| `--shadow-step` | `#D7D0C1` | Hard 2px–3px stepped offset shadow |
+| `--surface-canvas` | `#F5F7FA` | Off-white engineering paper ground |
+| `--surface-step` | `#EDF2F8` | Light blue-grey control & timeline track |
+| `--surface-panel-alt` | `#F8FAFD` | Recessed panel surface |
+| `--surface-card` | `#FFFFFF` | Primary blueprint panel surface |
+| `--grid-minor` / `--grid-major` | `#E3EAF3` / `#CCD7E6` | 24px minor / 120px major blueprint grid |
+| `--ink-primary` | `#0F1E36` | Ink navy headings, labels, PIDs |
+| `--ink-secondary` | `#43536D` | Slate metadata & annotations |
+| `--border-ink` | `#1B3256` | Crisp technical registration borders |
+| `--border-subtle` | `#9FB1C8` | Hairline structural grid dividers |
 
-## State Chamber Tokens (Pastel Fill / Crisp Border / High-Contrast Ink)
-| State | Fill (`--state-*-bg`) | Border (`--state-*-border`) | Ink (`--state-*-ink`) |
-|-------|------------------------|-----------------------------|-----------------------|
-| `New` | `#DDF0FF` (Sky Mist) | `#2F74B5` | `#0E3254` |
-| `Ready` | `#D8F5E3` (Mint Cache) | `#247D4C` | `#0D3A21` |
-| `Running` | `#FFF0C2` (Butter Pulse) | `#B87B0A` | `#472E00` |
-| `Waiting/Blocked` | `#EAE4FF` (Lavender Wait) | `#5E4FA2` | `#231A52` |
-| `Terminated` | `#FADCE6` (Soft Pink) | `#A13E60` | `#4A1427` |
-| `Error / Invalid` | `#FFD6D6` (Coral Alert) | `#B83232` | `#571010` |
+## Restrained State Accents (Left/Top Bar + Mono Badge Tint / Ink)
+| State | Accent (`--state-*-border`) | Subtle Tint (`--state-*-bg`) | Ink (`--state-*-ink`) |
+|-------|-----------------------------|------------------------------|-----------------------|
+| `New` (Steel Blue) | `#235B96` | `#EEF4FB` | `#133457` |
+| `Ready` (Teal / Green) | `#0F766E` | `#EDF7F5` | `#0B4A45` |
+| `Running` (Amber / Orange) | `#B85D08` | `#FFF6EA` | `#5E2F02` |
+| `Waiting/Blocked` (Violet / Slate) | `#5B4B96` | `#F3F1FA` | `#2D2357` |
+| `Terminated` (Muted Red / Grey) | `#943B43` | `#FBF1F2` | `#541F24` |
+| `Error / Invalid` | `#B42318` | `#FDF2F2` | `#611510` |
 
 ## Typography
-- **UI & Headings:** `IBM Plex Sans` (`--font-sans`), sentence case for controls, `text-wrap: balance` on headings.
-- **Telemetry & Identifiers:** `JetBrains Mono` (`--font-mono`) with `font-variant-numeric: tabular-nums` for PIDs, event names, and step counters.
+- **UI & Headings:** `IBM Plex Sans` (`--font-sans`), strong weight contrast, `text-wrap: balance` on headings.
+- **Telemetry & Identifiers:** `JetBrains Mono` (`--font-mono`) with `font-variant-numeric: tabular-nums` for PIDs, coordinates, ticks, and state tags.
 
-## Layout & Anti-Patterns
-- **Layout:** Asymmetric interlocking bento grid — Ready queue on the side, tall central CPU/Running chamber, process details & action panel, and bottom chronological event timeline.
-- **Avoid:** Purple gradients, dark-mode SaaS glow cards, uniform blurred glassmorphism, and `transition: all`.
+## Anti-Patterns
+- **Avoid:** Pastel candy fills, playful stickers, purple gradients, dark-mode SaaS glow cards, blurred glassmorphism, and `transition: all`.

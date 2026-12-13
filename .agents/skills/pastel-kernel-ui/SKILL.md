@@ -1,18 +1,17 @@
 ---
 name: pastel-kernel-ui
-description: Visual and layout standards for building Phase 2 CacheOS bento chambers and process cards.
+description: Visual and layout standards for Technical Blueprint CacheOS chambers, process cards, Learn Map, and Story Mode.
 ---
 
-# Pastel Kernel UI Skill
+# Technical Blueprint UI Skill (formerly Pastel Kernel)
 
 ## Chamber Hierarchy
-1. **Ready Queue (Side Panel):** Mint Cache (`--state-ready-bg`), vertical FIFO list of queued process cards.
-2. **CPU / Running Chamber (Tall Central Hero):** Butter Pulse (`--state-running-bg`), prominent center slot showing the active running process and core telemetry.
-3. **New & Waiting/Blocked Chambers (Asymmetric Bento Slots):** Sky Mist (`--state-new-bg`) and Apricot Wait (`--state-waiting-bg`) flanking/interlocking around the CPU core.
-4. **Terminated & Details/Actions Panel:** Rose Chalk (`--state-terminated-bg`) archive + control panel with event trigger buttons and live invalid-event feedback banner.
-5. **Event Timeline (Bottom Strip):** Recessed `--surface-step` horizontal log strip showing chronological `(from -> to)` transitions with `tabular-nums` timestamps.
+1. **Left Column (`New` + `Ready` FIFO Queue):** White blueprint panels with steel-blue (`New`) and teal (`Ready`) left accent bars.
+2. **Centre Hero (`CPU / Running`):** Tall central rack chamber with subtle measurement ticks and amber accent header.
+3. **Right Column (`Waiting/Blocked`, `Terminated`, `Selected Process`):** Violet-slate (`Waiting/Blocked`), muted red-grey (`Terminated`), and PCB inspector card.
+4. **Bottom Dock (`Kernel Event Controls` + `Event Log Timeline`):** 6 active buttons, `aria-live="polite"` feedback card, and horizontal chronological log strip.
 
 ## Motion Rules
 - Use `motion` (`layoutId`) for process-card movement between chambers.
-- Use Anime.js v4 only if SVG connector path drawing is needed.
-- Always disable/simplify movement when `prefers-reduced-motion: reduce` is active.
+- Use `animejs` v4 (`svg.createMotionPath`) for Learn Map SVG token travel, with `revert()` cleanup on unmount.
+- Respect `prefers-reduced-motion` across both `motion` and `animejs`.

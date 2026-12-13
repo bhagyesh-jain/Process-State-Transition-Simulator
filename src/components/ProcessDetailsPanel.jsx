@@ -9,17 +9,17 @@ export function ProcessDetailsPanel({ selectedProcess }) {
   return (
     <section
       aria-label="Selected process details"
-      className="border-2 p-4"
+      className="blueprint-panel border p-4"
       style={{
-        backgroundColor: 'var(--surface-card)',
-        borderColor: 'var(--border-ink)',
+        backgroundColor: 'var(--surface-panel-alt)',
+        borderColor: 'var(--border-subtle)',
         borderRadius: 'var(--radius-chamber)',
         boxShadow: 'var(--shadow-offset)',
       }}
     >
       <header
-        className="flex items-center justify-between gap-2 border-b-2 pb-2"
-        style={{ borderColor: 'var(--surface-step-line)' }}
+        className="flex items-center justify-between gap-2 border-b pb-2"
+        style={{ borderColor: 'var(--border-subtle)' }}
       >
         <h2 className="text-base font-bold tracking-tight">Selected Process</h2>
         <span className="font-mono text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
@@ -29,7 +29,7 @@ export function ProcessDetailsPanel({ selectedProcess }) {
 
       {!selectedProcess ? (
         <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-          No process selected. Create a process or load the Guided Demo to inspect its state and
+          No process selected. Create a process or load the Guided Demo to inspect its PCB and
           valid transitions.
         </p>
       ) : (
@@ -37,7 +37,7 @@ export function ProcessDetailsPanel({ selectedProcess }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span
-                className="tabular-nums border-2 px-2 py-0.5 font-mono text-sm font-bold"
+                className="tabular-nums border px-2 py-0.5 font-mono text-sm font-bold"
                 style={{
                   backgroundColor: visual.bg,
                   borderColor: visual.border,
@@ -86,7 +86,7 @@ export function ProcessDetailsPanel({ selectedProcess }) {
                   className="border px-2 py-0.5 font-mono text-xs font-medium"
                   style={{
                     backgroundColor: 'var(--surface-step)',
-                    borderColor: 'var(--border-ink)',
+                    borderColor: 'var(--border-subtle)',
                     borderRadius: 'var(--radius-chip)',
                     color: 'var(--ink-secondary)',
                   }}

@@ -1,62 +1,62 @@
-/* CacheOS — Pastel Kernel / Cache Steps Design Tokens */
+/* CacheOS — Technical Blueprint Design Tokens */
 
 :root {
-  /* Surfaces */
-  --surface-canvas: #FBF9F4;
-  --surface-step: #F3EFE6;
-  --surface-step-line: #E5DEC9;
+  /* Engineering Paper & Panel Surfaces */
+  --surface-canvas: #F5F7FA;
+  --surface-step: #EDF2F8;
+  --surface-panel-alt: #F8FAFD;
   --surface-card: #FFFFFF;
+  --grid-minor: #E3EAF3;
+  --grid-major: #CCD7E6;
 
-  /* Ink & Structural Borders */
-  --ink-primary: #181A1F;
-  --ink-secondary: #4B5160;
-  --border-ink: #1E222B;
-  --shadow-step: #D7D0C1;
-  --focus-ring: #1E222B;
+  /* Ink Navy & Technical Borders */
+  --ink-primary: #0F1E36;
+  --ink-secondary: #43536D;
+  --border-ink: #1B3256;
+  --border-subtle: #9FB1C8;
+  --shadow-step: #CBD6E6;
+  --focus-ring: #1B3256;
 
-  /* Process State Pastels (High-Contrast >= 4.5:1 Ink) */
-  --state-new-bg: #DDF0FF;
-  --state-new-border: #2F74B5;
-  --state-new-ink: #0E3254;
+  /* Restrained State Accents (High-Contrast >= 4.5:1 Ink) */
+  --state-new-bg: #EEF4FB;
+  --state-new-border: #235B96;
+  --state-new-ink: #133457;
 
-  --state-ready-bg: #D8F5E3;
-  --state-ready-border: #247D4C;
-  --state-ready-ink: #0D3A21;
+  --state-ready-bg: #EDF7F5;
+  --state-ready-border: #0F766E;
+  --state-ready-ink: #0B4A45;
 
-  --state-running-bg: #FFF0C2;
-  --state-running-border: #B87B0A;
-  --state-running-ink: #472E00;
-  --state-running-core: #FFE28A;
+  --state-running-bg: #FFF6EA;
+  --state-running-border: #B85D08;
+  --state-running-ink: #5E2F02;
+  --state-running-tick: #F3DEC0;
 
-  --state-waiting-bg: #EAE4FF;
-  --state-waiting-border: #5E4FA2;
-  --state-waiting-ink: #231A52;
+  --state-waiting-bg: #F3F1FA;
+  --state-waiting-border: #5B4B96;
+  --state-waiting-ink: #2D2357;
 
-  --state-terminated-bg: #FADCE6;
-  --state-terminated-border: #A13E60;
-  --state-terminated-ink: #4A1427;
-
-  /* CPU Chamber Stepped Cache-Block Motif */
-  --cpu-step-tile: #F7E19C;
+  --state-terminated-bg: #FBF1F2;
+  --state-terminated-border: #943B43;
+  --state-terminated-ink: #541F24;
 
   /* Validation & Action Feedback */
-  --feedback-error-bg: #FFD6D6;
-  --feedback-error-border: #B83232;
-  --feedback-error-ink: #571010;
+  --feedback-error-bg: #FDF2F2;
+  --feedback-error-border: #B42318;
+  --feedback-error-ink: #611510;
 
-  --feedback-valid-bg: #E2F7EC;
-  --feedback-valid-border: #247D4C;
-  --feedback-valid-ink: #0D3A21;
+  --feedback-valid-bg: #EDF7F5;
+  --feedback-valid-border: #0F766E;
+  --feedback-valid-ink: #0B4A45;
 
   /* Typography */
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Stepped Geometry */
-  --radius-chamber: 12px;
-  --radius-card: 8px;
-  --radius-chip: 4px;
-  --border-width: 2px;
-  --shadow-offset: 3px 3px 0px var(--shadow-step);
-  --shadow-offset-sm: 2px 2px 0px var(--shadow-step);
+  /* Crisp Drafting Geometry */
+  --radius-chamber: 4px;
+  --radius-card: 3px;
+  --radius-chip: 2px;
+  --border-width: 1px;
+  --shadow-offset: 2px 2px 0px var(--shadow-step);
+  --shadow-offset-sm: 1px 1px 0px var(--shadow-step);
 }

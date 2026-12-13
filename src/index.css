@@ -40,21 +40,45 @@
   }
 }
 
-.cache-steps-bg {
+.blueprint-grid-bg {
   background-color: var(--surface-canvas);
   background-image:
-    linear-gradient(to right, var(--surface-step-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--surface-step-line) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
-.cpu-cache-steps {
-  background-color: var(--state-running-bg);
+.blueprint-panel {
+  position: relative;
   background-image:
-    linear-gradient(90deg, var(--cpu-step-tile) 16px, transparent 16px),
-    linear-gradient(180deg, var(--cpu-step-tile) 16px, transparent 16px);
-  background-size: 32px 32px;
-  background-position: 0 0, 16px 16px;
+    linear-gradient(to right, var(--border-ink) 8px, transparent 8px),
+    linear-gradient(to bottom, var(--border-ink) 8px, transparent 8px),
+    linear-gradient(to left, var(--border-ink) 8px, transparent 8px),
+    linear-gradient(to top, var(--border-ink) 8px, transparent 8px);
+  background-size: 8px 1px, 1px 8px, 8px 1px, 1px 8px;
+  background-position: top left, top left, bottom right, bottom right;
+  background-repeat: no-repeat;
+}
+
+.cpu-blueprint-rack {
+  background-color: var(--surface-card);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      var(--state-running-bg) 0px,
+      var(--state-running-bg) 20px,
+      var(--surface-card) 20px,
+      var(--surface-card) 40px
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0px,
+      transparent 23px,
+      var(--grid-minor) 23px,
+      var(--grid-minor) 24px
+    );
 }
 
 .tabular-nums {
