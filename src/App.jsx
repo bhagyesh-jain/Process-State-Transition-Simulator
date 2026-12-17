@@ -14,7 +14,26 @@ import { ControlDeck } from './components/ControlDeck.jsx';
 import { EventTimeline } from './components/EventTimeline.jsx';
 import { LearnMapView } from './components/LearnMapView.jsx';
 import { ProcessDetailsPanel } from './components/ProcessDetailsPanel.jsx';
+import { StateIcon } from './components/StateIcon.jsx';
+import { STATE_VISUALS } from './components/stateVisuals.js';
 import { StoryModeView } from './components/StoryModeView.jsx';
+
+const TEAM_MEMBERS = [
+  'Kushagra Singh Tomar',
+  'Bhagyesh Jain',
+  'Harshit Singhi',
+  'Aanchal Gupta',
+];
+
+// Compact lifecycle strip shown under the header in every mode:
+// state chip, then the kernel event that moves a process out of it.
+const TRANSITION_STRIP = [
+  { state: PROCESS_STATES.NEW, event: 'admit' },
+  { state: PROCESS_STATES.READY, event: 'dispatch' },
+  { state: PROCESS_STATES.RUNNING, event: 'timeout / I/O request / exit' },
+  { state: PROCESS_STATES.WAITING, event: 'I/O complete → Ready' },
+  { state: PROCESS_STATES.TERMINATED, event: null },
+];
 
 const MODE_TABS = [
   { id: 'simulate', label: 'Simulate', code: 'M1' },
@@ -74,24 +93,57 @@ export default function App() {
                 }}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+                  <div className="min-w-0">
+                    <p
+                      className="font-mono text-xs font-bold uppercase tracking-widest"
+                      style={{ color: 'var(--ink-secondary)' }}
+                    >
+                      Operating System (CSIT-502) · OS Innovative Practice Assignment
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                         CacheOS — Process Lifecycle Lab
                       </h1>
                       <span
-                        className="border px-2 py-0.5 font-mono text-xs font-bold"
+                        className="border px-2.5 py-1 font-mono text-sm font-bold"
                         style={{
-                          backgroundColor: 'var(--surface-step)',
+                          backgroundColor: 'var(--border-ink)',
                           borderColor: 'var(--border-ink)',
+                          color: 'var(--surface-card)',
                           borderRadius: 'var(--radius-chip)',
                         }}
                       >
                         Group G3 · Team Cache
                       </span>
                     </div>
+                    <p className="mt-1 text-base font-semibold leading-snug">
+                      Topic: Process State Transition Simulator
+                    </p>
                     <p
-                      className="mt-1 text-sm leading-snug"
+                      className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm"
+                      style={{ color: 'var(--ink-secondary)' }}
+                    >
+                      <span className="font-mono text-xs font-bold">TEAM:</span>
+                      {TEAM_MEMBERS.map((name) => (
+                        <span
+                          key={name}
+                          className="border px-2 py-0.5 text-sm font-semibold"
+                          style={{
+                            backgroundColor: 'var(--surface-step)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--ink-primary)',
+                            borderRadius: 'var(--radius-chip)',
+                          }}
+                        >
+                          {name}
+                        </span>
+                      ))}
+                      <span className="ml-1 font-medium">
+                        Faculty: Prof. Shruti Lashkari
+                      </span>
+                    </p>
+                    <p
+                      className="mt-2 text-sm leading-snug sm:text-base"
                       style={{ color: 'var(--ink-secondary)' }}
                     >
                       {activeMode === 'simulate'
@@ -204,10 +256,12 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className="tabular-nums font-mono text-xs font-semibold"
+                      className="tabular-nums font-mono text-sm font-semibold"
                       style={{ color: 'var(--ink-secondary)' }}
                     >
-                      Active processes: {sim.processes.length}
+                      Processes: {sim.processes.length} · CPU:{' '}
+                      {chambers[PROCESS_STATES.RUNNING][0]?.pid ?? 'idle'} · Tick t=
+                      {String(sim.tick).padStart(2, '0')}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -244,10 +298,95 @@ export default function App() {
               ) : null}
             </header>
 
+            {/* State legend / transition strip — the whole lifecycle at a glance */}
+            <section
+              aria-label="Process lifecycle legend"
+              className="blueprint-panel border px-4 py-3"
+              style={{
+                backgroundColor: 'var(--surface-card)',
+                borderColor: 'var(--border-subtle)',
+                borderRadius: 'var(--radius-chamber)',
+                boxShadow: 'var(--shadow-offset)',
+              }}
+            >
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+                <span
+                  className="font-mono text-xs font-bold uppercase tracking-widest"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
+                  Lifecycle
+                </span>
+                {TRANSITION_STRIP.map(({ state, event }) => {
+                  const visual = STATE_VISUALS[state];
+                  const count = chambers[state].length;
+                  return (
+                    <span key={state} className="flex items-center gap-2">
+                      <span
+                        className="inline-flex items-center gap-1.5 border px-2.5 py-1 text-sm font-bold"
+                        style={{
+                          backgroundColor: visual.bg,
+                          borderColor: visual.border,
+                          color: visual.ink,
+                          borderRadius: 'var(--radius-chip)',
+                        }}
+                      >
+                        <StateIcon state={state} size={15} />
+                        {state}
+                        <span className="tabular-nums font-mono text-xs">
+                          ({count})
+                        </span>
+                      </span>
+                      {event ? (
+                        <span
+                          className="font-mono text-xs font-semibold"
+                          style={{ color: 'var(--ink-secondary)' }}
+                        >
+                          —{event}→
+                        </span>
+                      ) : null}
+                    </span>
+                  );
+                })}
+              </div>
+            </section>
+
             {/* Active Mode Workspace */}
             <main>
               {activeMode === 'simulate' ? (
                 <div className="flex flex-col gap-3.5">
+                  {sim.processes.length === 0 ? (
+                    <div
+                      role="status"
+                      className="flex flex-wrap items-center justify-between gap-3 border px-4 py-3"
+                      style={{
+                        backgroundColor: 'var(--state-new-bg)',
+                        borderColor: 'var(--state-new-border)',
+                        color: 'var(--state-new-ink)',
+                        borderRadius: 'var(--radius-chamber)',
+                        boxShadow: 'var(--shadow-offset)',
+                      }}
+                    >
+                      <p className="text-base font-semibold">
+                        Create a process to begin — name it above and press{' '}
+                        <strong>Create Process</strong>, or load the ready-made demo
+                        scenario.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleGuidedDemo}
+                        className="min-h-[40px] shrink-0 cursor-pointer border px-4 py-1.5 text-sm font-bold"
+                        style={{
+                          backgroundColor: 'var(--surface-card)',
+                          borderColor: 'var(--state-new-border)',
+                          color: 'var(--state-new-ink)',
+                          borderRadius: 'var(--radius-card)',
+                          boxShadow: 'var(--shadow-offset-sm)',
+                        }}
+                      >
+                        Load Guided Demo
+                      </button>
+                    </div>
+                  ) : null}
                   <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
                     {/* Left Column: New + Ready Queue */}
                     <div className="flex flex-col gap-3.5 lg:col-span-4">
@@ -299,6 +438,7 @@ export default function App() {
                   <ControlDeck
                     onTriggerEvent={handleTriggerEvent}
                     lastFeedback={sim.lastFeedback}
+                    selectedProcess={selectedProcess}
                   />
                   <EventTimeline logs={sim.logs} />
                 </div>
@@ -308,6 +448,25 @@ export default function App() {
                 <StoryModeView />
               )}
             </main>
+
+            <footer
+              className="blueprint-panel flex flex-wrap items-center justify-between gap-2 border px-4 py-3 text-sm"
+              style={{
+                backgroundColor: 'var(--surface-card)',
+                borderColor: 'var(--border-subtle)',
+                borderRadius: 'var(--radius-chamber)',
+                boxShadow: 'var(--shadow-offset)',
+                color: 'var(--ink-secondary)',
+              }}
+            >
+              <span className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                CacheOS — Process State Transition Simulator
+              </span>
+              <span>
+                Group G3 · Team Cache — {TEAM_MEMBERS.join(', ')}
+              </span>
+              <span>Operating System (CSIT-502) · Prof. Shruti Lashkari</span>
+            </footer>
           </div>
         </div>
       </LayoutGroup>

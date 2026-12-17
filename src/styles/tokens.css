@@ -11,31 +11,31 @@
 
   /* Ink Navy & Technical Borders */
   --ink-primary: #0F1E36;
-  --ink-secondary: #43536D;
+  --ink-secondary: #33465F;
   --border-ink: #1B3256;
-  --border-subtle: #9FB1C8;
+  --border-subtle: #7E96B4;
   --shadow-step: #CBD6E6;
   --focus-ring: #1B3256;
 
   /* Restrained State Accents (High-Contrast >= 4.5:1 Ink) */
-  --state-new-bg: #EEF4FB;
+  --state-new-bg: #DCEBFA;
   --state-new-border: #235B96;
   --state-new-ink: #133457;
 
-  --state-ready-bg: #EDF7F5;
+  --state-ready-bg: #D5F0E9;
   --state-ready-border: #0F766E;
   --state-ready-ink: #0B4A45;
 
-  --state-running-bg: #FFF6EA;
+  --state-running-bg: #FFE8C7;
   --state-running-border: #B85D08;
   --state-running-ink: #5E2F02;
   --state-running-tick: #F3DEC0;
 
-  --state-waiting-bg: #F3F1FA;
+  --state-waiting-bg: #E4DEFA;
   --state-waiting-border: #5B4B96;
   --state-waiting-ink: #2D2357;
 
-  --state-terminated-bg: #FBF1F2;
+  --state-terminated-bg: #FADFE2;
   --state-terminated-border: #943B43;
   --state-terminated-ink: #541F24;
 
@@ -48,15 +48,20 @@
   --feedback-valid-border: #0F766E;
   --feedback-valid-ink: #0B4A45;
 
+  /* CPU live indicator + valid-event highlight */
+  --cpu-live: #B85D08;
+  --cpu-live-glow: rgba(184, 93, 8, 0.35);
+  --valid-glow: rgba(15, 118, 110, 0.28);
+
   /* Typography */
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Crisp Drafting Geometry */
-  --radius-chamber: 4px;
-  --radius-card: 3px;
-  --radius-chip: 2px;
+  --radius-chamber: 10px;
+  --radius-card: 8px;
+  --radius-chip: 6px;
   --border-width: 1px;
-  --shadow-offset: 2px 2px 0px var(--shadow-step);
-  --shadow-offset-sm: 1px 1px 0px var(--shadow-step);
+  --shadow-offset: 3px 3px 0px var(--shadow-step);
+  --shadow-offset-sm: 2px 2px 0px var(--shadow-step);
 }

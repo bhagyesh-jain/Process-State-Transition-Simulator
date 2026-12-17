@@ -13,15 +13,17 @@ export function BentoChamber({
 }) {
   const visual = STATE_VISUALS[state];
   const isReady = state === PROCESS_STATES.READY;
+  const cpuBusy = isCpuChamber && processes.length > 0;
 
   return (
     <section
       aria-label={`${state} chamber`}
-      className={`blueprint-panel flex flex-col border p-4 ${isCpuChamber ? 'cpu-blueprint-rack' : ''} ${className}`}
+      className={`blueprint-panel flex flex-col border p-4 ${isCpuChamber ? 'cpu-blueprint-rack' : ''} ${cpuBusy ? 'cpu-chamber-live' : ''} ${className}`}
       style={{
         backgroundColor: isCpuChamber ? undefined : 'var(--surface-card)',
-        borderColor: 'var(--border-subtle)',
-        borderLeftWidth: '4px',
+        borderColor: cpuBusy ? visual.border : 'var(--border-subtle)',
+        borderWidth: cpuBusy ? '2px' : '1px',
+        borderLeftWidth: '6px',
         borderLeftColor: visual.border,
         borderRadius: 'var(--radius-chamber)',
         boxShadow: 'var(--shadow-offset)',
@@ -39,8 +41,8 @@ export function BentoChamber({
         <div className="min-w-0">
           <div className="flex items-center gap-2" style={{ color: visual.ink }}>
             <span className="font-mono text-xs font-bold opacity-80">{visual.code}</span>
-            <StateIcon state={state} size={16} />
-            <h2 className="text-base font-bold tracking-tight md:text-lg">
+            <StateIcon state={state} size={19} />
+            <h2 className="text-lg font-bold tracking-tight md:text-xl">
               {isCpuChamber ? 'CPU / Running' : state}
             </h2>
           </div>
@@ -50,7 +52,7 @@ export function BentoChamber({
         </div>
 
         <span
-          className="tabular-nums shrink-0 border px-2 py-0.5 font-mono text-xs font-bold"
+          className="tabular-nums shrink-0 border px-2.5 py-1 font-mono text-sm font-bold"
           style={{
             backgroundColor: 'var(--surface-card)',
             borderColor: visual.border,
@@ -58,7 +60,7 @@ export function BentoChamber({
             borderRadius: 'var(--radius-chip)',
           }}
         >
-          {processes.length}
+          {processes.length} {processes.length === 1 ? 'process' : 'processes'}
         </span>
       </header>
 
@@ -91,7 +93,7 @@ export function BentoChamber({
               color: 'var(--ink-secondary)',
             }}
           >
-            <p className="max-w-[26ch] text-xs font-medium leading-relaxed md:text-sm">
+            <p className="max-w-[30ch] text-sm font-medium leading-relaxed md:text-base">
               {visual.emptyText}
             </p>
           </div>
@@ -119,8 +121,17 @@ export function BentoChamber({
           }}
         >
           <span>CORE 0 REGISTER</span>
-          <span className="tabular-nums" style={{ color: visual.ink }}>
-            {processes.length > 0 ? `EXECUTING ${processes[0].pid}` : 'IDLE'}
+          <span className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={cpuBusy ? 'cpu-live-dot inline-block h-3 w-3 rounded-full' : 'inline-block h-3 w-3 rounded-full'}
+              style={{
+                backgroundColor: cpuBusy ? 'var(--cpu-live)' : 'var(--border-subtle)',
+              }}
+            />
+            <span className="tabular-nums text-sm font-bold" style={{ color: visual.ink }}>
+              {cpuBusy ? `EXECUTING ${processes[0].pid}` : 'CPU IDLE'}
+            </span>
           </span>
         </footer>
       ) : null}

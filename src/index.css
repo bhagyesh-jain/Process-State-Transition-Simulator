@@ -21,6 +21,8 @@
 
 @layer base {
   html {
+    /* Slightly larger base type so the lab stays readable on a projector. */
+    font-size: 106.25%;
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
@@ -83,6 +85,66 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Pulsing dot shown while a process occupies the CPU chamber. */
+@keyframes cpu-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--cpu-live-glow);
+  }
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.cpu-live-dot {
+  animation: cpu-pulse 1.6s ease-out infinite;
+}
+
+/* Occupied CPU chamber gets a warm outline so the eye lands there first. */
+.cpu-chamber-live {
+  box-shadow:
+    0 0 0 2px var(--cpu-live-glow),
+    var(--shadow-offset);
+}
+
+/* Feedback banner pops in on every accepted / blocked transition. */
+@keyframes feedback-pop {
+  from {
+    transform: translateY(3px);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.feedback-banner {
+  animation: feedback-pop 180ms ease-out;
+}
+
+/* Valid kernel-event buttons glow; invalid ones stay clickable (the engine
+   explains why) but read as muted. */
+.event-btn-valid {
+  box-shadow:
+    0 0 0 2px var(--valid-glow),
+    var(--shadow-offset-sm);
+}
+
+.event-btn-valid:hover {
+  transform: translateY(-1px);
+}
+
+.event-btn-invalid {
+  opacity: 0.72;
+}
+
+.event-btn-invalid:hover {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
