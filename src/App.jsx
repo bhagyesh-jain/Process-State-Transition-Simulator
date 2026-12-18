@@ -16,6 +16,7 @@ import { LearnMapView } from './components/LearnMapView.jsx';
 import { ProcessDetailsPanel } from './components/ProcessDetailsPanel.jsx';
 import { StateIcon } from './components/StateIcon.jsx';
 import { STATE_VISUALS } from './components/stateVisuals.js';
+import { TEAM_PHOTOS } from './data/teamPhotos.js';
 import { StoryModeView } from './components/StoryModeView.jsx';
 
 const TEAM_MEMBERS = [
@@ -23,6 +24,15 @@ const TEAM_MEMBERS = [
   'Bhagyesh Jain',
   'Harshit Singhi',
   'Aanchal Gupta',
+];
+
+// Photo shown below each member's name in the footer team strip.
+// Bhagyesh's portrait is pending; null renders an initials placeholder.
+const TEAM_CARDS = [
+  { name: 'Kushagra Singh Tomar', photo: TEAM_PHOTOS.kushagra },
+  { name: 'Bhagyesh Jain', photo: null },
+  { name: 'Harshit Singhi', photo: TEAM_PHOTOS.harshit },
+  { name: 'Aanchal Gupta', photo: TEAM_PHOTOS.aanchal },
 ];
 
 // Compact lifecycle strip shown under the header in every mode:
@@ -450,7 +460,7 @@ export default function App() {
             </main>
 
             <footer
-              className="blueprint-panel flex flex-wrap items-center justify-between gap-2 border px-4 py-3 text-sm"
+              className="blueprint-panel border px-4 py-4 text-sm"
               style={{
                 backgroundColor: 'var(--surface-card)',
                 borderColor: 'var(--border-subtle)',
@@ -459,13 +469,52 @@ export default function App() {
                 color: 'var(--ink-secondary)',
               }}
             >
-              <span className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
-                CacheOS — Process State Transition Simulator
-              </span>
-              <span>
-                Group G3 · Team Cache — {TEAM_MEMBERS.join(', ')}
-              </span>
-              <span>Operating System (CSIT-502) · Prof. Shruti Lashkari</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                  CacheOS — Process State Transition Simulator
+                </span>
+                <span>Group G3 · Team Cache</span>
+                <span>Operating System (CSIT-502) · Prof. Shruti Lashkari</span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {TEAM_CARDS.map((member) => (
+                  <figure key={member.name} className="flex flex-col items-center gap-2 text-center">
+                    <figcaption
+                      className="text-sm font-bold leading-tight"
+                      style={{ color: 'var(--ink-primary)' }}
+                    >
+                      {member.name}
+                    </figcaption>
+                    {member.photo ? (
+                      <img
+                        src={member.photo}
+                        alt={member.name}
+                        width="440"
+                        height="550"
+                        loading="lazy"
+                        className="aspect-[4/5] w-full max-w-[180px] border object-cover"
+                        style={{
+                          borderColor: 'var(--border-subtle)',
+                          borderRadius: 'var(--radius-card)',
+                        }}
+                      />
+                    ) : (
+                      <div
+                        aria-label={`${member.name} photo coming soon`}
+                        className="flex aspect-[4/5] w-full max-w-[180px] items-center justify-center border text-3xl font-bold"
+                        style={{
+                          backgroundColor: 'var(--surface-step)',
+                          borderColor: 'var(--border-subtle)',
+                          borderRadius: 'var(--radius-card)',
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        BJ
+                      </div>
+                    )}
+                  </figure>
+                ))}
+              </div>
             </footer>
           </div>
         </div>
