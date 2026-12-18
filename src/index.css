@@ -21,6 +21,8 @@
 
 @layer base {
   html {
+    /* Slightly larger base type so the lab stays readable on a projector. */
+    font-size: 106.25%;
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
@@ -29,7 +31,12 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--surface-canvas);
+    background:
+      radial-gradient(circle at 8% 0%, rgba(45, 212, 238, 0.20), transparent 34rem),
+      radial-gradient(circle at 92% 8%, rgba(96, 165, 250, 0.18), transparent 32rem),
+      radial-gradient(circle at 50% 110%, rgba(52, 211, 153, 0.16), transparent 36rem),
+      linear-gradient(145deg, #eef6ff 0%, #f7fbff 42%, #eefaf5 100%);
+    background-attachment: fixed;
     color: var(--ink-primary);
     -webkit-font-smoothing: antialiased;
   }
@@ -41,13 +48,12 @@
 }
 
 .blueprint-grid-bg {
-  background-color: var(--surface-canvas);
-  background-image:
-    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(45, 212, 238, 0.22), transparent 34rem),
+    radial-gradient(circle at 92% 8%, rgba(96, 165, 250, 0.20), transparent 32rem),
+    radial-gradient(circle at 50% 110%, rgba(52, 211, 153, 0.18), transparent 36rem),
+    linear-gradient(145deg, #eaf4ff 0%, #f8fcff 42%, #eafaf3 100%);
+  background-attachment: fixed;
 }
 
 .blueprint-panel {
@@ -63,26 +69,73 @@
 }
 
 .cpu-blueprint-rack {
-  background-color: var(--surface-card);
-  background-image:
-    repeating-linear-gradient(
-      to bottom,
-      var(--state-running-bg) 0px,
-      var(--state-running-bg) 20px,
-      var(--surface-card) 20px,
-      var(--surface-card) 40px
-    ),
-    repeating-linear-gradient(
-      to right,
-      transparent 0px,
-      transparent 23px,
-      var(--grid-minor) 23px,
-      var(--grid-minor) 24px
-    );
+  background:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.28), transparent 18rem),
+    linear-gradient(160deg, #fff7e6 0%, var(--surface-card) 55%, #eef6ff 100%);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Pulsing dot shown while a process occupies the CPU chamber. */
+@keyframes cpu-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--cpu-live-glow);
+  }
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.cpu-live-dot {
+  animation: cpu-pulse 1.6s ease-out infinite;
+}
+
+/* Occupied CPU chamber gets a warm outline so the eye lands there first. */
+.cpu-chamber-live {
+  box-shadow:
+    0 0 0 2px var(--cpu-live-glow),
+    var(--shadow-offset);
+}
+
+/* Feedback banner pops in on every accepted / blocked transition. */
+@keyframes feedback-pop {
+  from {
+    transform: translateY(3px);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.feedback-banner {
+  animation: feedback-pop 180ms ease-out;
+}
+
+/* Valid kernel-event buttons glow; invalid ones stay clickable (the engine
+   explains why) but read as muted. */
+.event-btn-valid {
+  box-shadow:
+    0 0 0 2px var(--valid-glow),
+    var(--shadow-offset-sm);
+}
+
+.event-btn-valid:hover {
+  transform: translateY(-1px);
+}
+
+.event-btn-invalid {
+  opacity: 0.72;
+}
+
+.event-btn-invalid:hover {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

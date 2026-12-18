@@ -21,7 +21,7 @@ export function ProcessDetailsPanel({ selectedProcess }) {
         className="flex items-center justify-between gap-2 border-b pb-2"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <h2 className="text-base font-bold tracking-tight">Selected Process</h2>
+        <h2 className="text-lg font-bold tracking-tight">Selected Process</h2>
         <span className="font-mono text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
           PCB INSPECTOR
         </span>
@@ -76,9 +76,18 @@ export function ProcessDetailsPanel({ selectedProcess }) {
             </span>
           </div>
 
+          {selectedProcess.history.length > 0 ? (
+            <p className="font-mono text-sm" style={{ color: 'var(--ink-secondary)' }}>
+              Last:{' '}
+              {selectedProcess.history[selectedProcess.history.length - 1].from ?? 'None'}{' '}
+              —{selectedProcess.history[selectedProcess.history.length - 1].event}→{' '}
+              {selectedProcess.history[selectedProcess.history.length - 1].to}
+            </p>
+          ) : null}
+
           <div>
             <p className="font-mono text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-              VALID NEXT EVENTS:
+              VALID NEXT EVENTS (highlighted in controls below):
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {validNextEvents.length === 0 ? (
