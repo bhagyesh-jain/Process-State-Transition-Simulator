@@ -27,10 +27,9 @@ const TEAM_MEMBERS = [
 ];
 
 // Photo shown below each member's name in the footer team strip.
-// Bhagyesh's portrait is pending; null renders an initials placeholder.
 const TEAM_CARDS = [
   { name: 'Kushagra Singh Tomar', photo: TEAM_PHOTOS.kushagra },
-  { name: 'Bhagyesh Jain', photo: null },
+  { name: 'Bhagyesh Jain', photo: TEAM_PHOTOS.bhagyesh },
   { name: 'Harshit Singhi', photo: TEAM_PHOTOS.harshit },
   { name: 'Aanchal Gupta', photo: TEAM_PHOTOS.aanchal },
 ];
