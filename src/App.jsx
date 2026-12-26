@@ -12,6 +12,7 @@ import {
 import { BentoChamber } from './components/BentoChamber.jsx';
 import { ControlDeck } from './components/ControlDeck.jsx';
 import { EventTimeline } from './components/EventTimeline.jsx';
+import { ExportPdfButton } from './components/ExportPdfButton.jsx';
 import { LearnMapView } from './components/LearnMapView.jsx';
 import { ProcessDetailsPanel } from './components/ProcessDetailsPanel.jsx';
 import { StateIcon } from './components/StateIcon.jsx';
@@ -54,10 +55,14 @@ export default function App() {
   const [activeMode, setActiveMode] = useState('simulate');
   const [sim, setSim] = useState(() => createInitialSimulation());
   const [processName, setProcessName] = useState('');
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState(null);
 
   const chambers = getProcessesByChamber(sim);
   const selectedProcess =
     sim.processes.find((proc) => proc.pid === sim.selectedPid) ?? null;
+  const activeModeTab =
+    MODE_TABS.find((tab) => tab.id === activeMode) ?? MODE_TABS[0];
 
   function handleCreateProcess(e) {
     e.preventDefault();
@@ -81,6 +86,23 @@ export default function App() {
   function handleReset() {
     setSim(createInitialSimulation());
     setProcessName('');
+  }
+
+  async function handleExportPdf() {
+    if (isExporting) return;
+    const mode = activeMode;
+    const snapshot = { sim, chambers, selectedProcess };
+    setExportError(null);
+    setIsExporting(true);
+    try {
+      const { exportModePdf } = await import('./pdf/index.js');
+      await exportModePdf(mode, snapshot);
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      setExportError('Could not generate the PDF. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
   }
 
   return (
@@ -163,48 +185,74 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Top-Level Mode Tabs */}
-                  <nav
-                    role="tablist"
-                    aria-label="CacheOS workspace modes"
-                    className="flex flex-wrap gap-1.5 border p-1"
-                    style={{
-                      backgroundColor: 'var(--surface-step)',
-                      borderColor: 'var(--border-subtle)',
-                      borderRadius: 'var(--radius-card)',
-                    }}
-                  >
-                    {MODE_TABS.map((tab) => {
-                      const isActive = activeMode === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => setActiveMode(tab.id)}
-                          className="min-h-[36px] cursor-pointer border px-3 py-1 text-xs font-bold transition-colors duration-150 sm:text-sm"
-                          style={{
-                            backgroundColor: isActive
-                              ? 'var(--border-ink)'
-                              : 'var(--surface-card)',
-                            borderColor: isActive
-                              ? 'var(--border-ink)'
-                              : 'var(--border-subtle)',
-                            color: isActive
-                              ? 'var(--surface-card)'
-                              : 'var(--ink-primary)',
-                            borderRadius: 'var(--radius-chip)',
-                          }}
-                        >
-                          <span className="mr-1.5 font-mono text-[11px] opacity-80">
-                            {tab.code}
-                          </span>
-                          <span>{tab.label}</span>
-                        </button>
-                      );
-                    })}
-                  </nav>
+                  {/* Top-Level Mode Tabs + Export PDF action */}
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                    <div className="flex flex-wrap items-start gap-2">
+                      <nav
+                        role="tablist"
+                        aria-label="CacheOS workspace modes"
+                        className="flex flex-wrap gap-1.5 border p-1"
+                        style={{
+                          backgroundColor: 'var(--surface-step)',
+                          borderColor: 'var(--border-subtle)',
+                          borderRadius: 'var(--radius-card)',
+                        }}
+                      >
+                        {MODE_TABS.map((tab) => {
+                          const isActive = activeMode === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              onClick={() => setActiveMode(tab.id)}
+                              className="min-h-[36px] cursor-pointer border px-3 py-1 text-xs font-bold transition-colors duration-150 sm:text-sm"
+                              style={{
+                                backgroundColor: isActive
+                                  ? 'var(--border-ink)'
+                                  : 'var(--surface-card)',
+                                borderColor: isActive
+                                  ? 'var(--border-ink)'
+                                  : 'var(--border-subtle)',
+                                color: isActive
+                                  ? 'var(--surface-card)'
+                                  : 'var(--ink-primary)',
+                                borderRadius: 'var(--radius-chip)',
+                              }}
+                            >
+                              <span className="mr-1.5 font-mono text-[11px] opacity-80">
+                                {tab.code}
+                              </span>
+                              <span>{tab.label}</span>
+                            </button>
+                          );
+                        })}
+                      </nav>
+                      <div className="flex flex-col items-end gap-1.5">
+                        <ExportPdfButton
+                          modeCode={activeModeTab.code}
+                          modeLabel={activeModeTab.label}
+                          busy={isExporting}
+                          onExport={handleExportPdf}
+                        />
+                        {exportError ? (
+                          <p
+                            role="alert"
+                            className="max-w-[260px] border px-2 py-1 text-xs font-semibold leading-snug"
+                            style={{
+                              backgroundColor: 'var(--feedback-error-bg)',
+                              borderColor: 'var(--feedback-error-border)',
+                              color: 'var(--feedback-error-ink)',
+                              borderRadius: 'var(--radius-chip)',
+                            }}
+                          >
+                            {exportError}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
