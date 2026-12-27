@@ -1,9 +1,10 @@
 /**
  * Mode 1 — Simulate PDF content builder.
  * Pure JS: consumes a point-in-time snapshot, never reads React/DOM and never
- * re-runs or mutates the simulator. Designed as a single-page A4 revision sheet:
- * up to four processes, compact lifecycle diagram, CPU/Ready snapshot, and a
- * short event/history summary (never the full log).
+ * re-runs or mutates the simulator. Flows across as many A4 portrait pages as
+ * needed so every process in creation order is included: an unbreakable row
+ * per process (PID, full name, state, transitions), compact lifecycle diagram,
+ * CPU/Ready snapshot, and a short event/history summary (never the full log).
  */
 import {
   ALL_STATES,
@@ -29,7 +30,6 @@ import {
   truncatePdfText,
 } from './pdfLayout.js';
 
-export const SIMULATE_PROCESS_LIMIT = 4;
 const TRANSITION_CHAIN_LIMIT = 4;
 const RECENT_EVENT_LIMIT = 3;
 const FEEDBACK_REASON_LIMIT = 120;
@@ -57,15 +57,6 @@ export function normalizeSimulateSnapshot(snapshot) {
     ? snapshot.selectedProcess
     : sim.processes.find((proc) => proc.pid === sim.selectedPid) ?? null;
   return { sim, chambers, selectedProcess };
-}
-
-export function selectVisibleProcesses(sim, limit = SIMULATE_PROCESS_LIMIT) {
-  const processes = Array.isArray(sim?.processes) ? sim.processes : [];
-  return {
-    visible: processes.slice(0, limit),
-    total: processes.length,
-    omitted: processes.slice(limit),
-  };
 }
 
 function richSpans(value, style = {}) {
@@ -237,37 +228,14 @@ function buildSnapshotPanel(sim, selectedProcess, ready) {
   );
 }
 
-function buildOmittedNotice(total, omitted) {
-  const text =
-    `Showing only ${SIMULATE_PROCESS_LIMIT} of ${total} processes ` +
-    `(${omitted.length} omitted) — first ${SIMULATE_PROCESS_LIMIT} in creation order are shown.`;
-  return {
-    ...panel(
-      richNode(text, {
-        fontSize: 9.2,
-        bold: true,
-        color: PDF_COLORS.inkPrimary,
-        lineHeight: 1.25,
-      }),
-      {
-        fill: PDF_COLORS.surfaceStep,
-        border: PDF_COLORS.borderInk,
-        accent: PDF_COLORS.borderInk,
-        padding: 8,
-      },
-    ),
-    margin: [0, 0, 0, 8],
-  };
-}
-
-function buildProcessesTable(visible, sim) {
-  const rows = visible.map((proc) => {
+function buildProcessesTable(processes, sim) {
+  const rows = processes.map((proc) => {
     const flags = [];
     if (proc.pid === sim.selectedPid) flags.push('Selected');
     const queueFlag = getQueueFlag(proc.pid, sim);
     if (queueFlag) flags.push(queueFlag);
 
-    const nameNode = richNode(truncatePdfText(proc.name, 26), {
+    const nameNode = richNode(proc.name, {
       fontSize: 9.4,
       bold: true,
       color: PDF_COLORS.inkPrimary,
@@ -527,7 +495,7 @@ function buildFeedbackPanel(feedback) {
 export function buildSimulatePdf(snapshot) {
   const { sim, chambers, selectedProcess } = normalizeSimulateSnapshot(snapshot);
   const processes = Array.isArray(sim.processes) ? sim.processes : [];
-  const { visible, total, omitted } = selectVisibleProcesses(sim);
+  const total = processes.length;
   const counts = Object.fromEntries(
     ALL_STATES.map((state) => [state, chambers[state]?.length ?? 0]),
   );
@@ -551,10 +519,9 @@ export function buildSimulatePdf(snapshot) {
     lifecycleLegend({ counts }),
     compactSectionHeading(
       'Processes in Snapshot',
-      `${visible.length} shown${omitted.length ? ` · ${omitted.length} omitted` : ''} · up to ${SIMULATE_PROCESS_LIMIT} processes in creation order.`,
+      `${total} ${total === 1 ? 'process' : 'processes'} in creation order · all processes included.`,
     ),
-    ...(omitted.length > 0 ? [buildOmittedNotice(total, omitted)] : []),
-    ...(visible.length === 0
+    ...(total === 0
       ? [
           panel(
             {
@@ -566,8 +533,9 @@ export function buildSimulatePdf(snapshot) {
             { fill: PDF_COLORS.surfacePanelAlt, padding: 10 },
           ),
         ]
-      : [buildProcessesTable(visible, sim)]),
+      : [buildProcessesTable(processes, sim)]),
     {
+      unbreakable: true,
       columns: [
         { width: '*', ...buildEventSummaryPanel(sim, processes) },
         { width: '*', ...buildFeedbackPanel(sim.lastFeedback) },

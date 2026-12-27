@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   createGuidedDemo,
@@ -8,15 +10,19 @@ import {
   triggerSimulationEvent,
 } from '../src/engine/processSimulator.js';
 import { ALL_STATES } from '../src/engine/processStateMachine.js';
-import { getStateVisual } from '../src/pdf/pdfTheme.js';
-import { truncatePdfText } from '../src/pdf/pdfLayout.js';
+import { PDF_CREATE_OPTIONS, getStateVisual } from '../src/pdf/pdfTheme.js';
 import {
-  SIMULATE_PROCESS_LIMIT,
+  applyPdfWordBreaks,
+  formatTick,
+  truncatePdfText,
+} from '../src/pdf/pdfLayout.js';
+import { buildLearnMapPdf } from '../src/pdf/buildLearnMapPdf.js';
+import { buildStoryPdf } from '../src/pdf/buildStoryPdf.js';
+import {
   buildSimulatePdf,
   formatProcessTransitions,
   formatReadyQueue,
   normalizeSimulateSnapshot,
-  selectVisibleProcesses,
 } from '../src/pdf/buildSimulatePdf.js';
 
 function collectText(node, out = []) {
@@ -115,17 +121,25 @@ describe('pdfSimulate — pure helpers', () => {
     expect(empty.sim.lastFeedback).toBeNull();
   });
 
-  it('selects at most four processes in creation order and reports omitted ones', () => {
-    const sim = makeProcesses(6);
-    const result = selectVisibleProcesses(sim);
-    expect(SIMULATE_PROCESS_LIMIT).toBe(4);
-    expect(result.total).toBe(6);
-    expect(result.visible.map((proc) => proc.pid)).toEqual(['P1', 'P2', 'P3', 'P4']);
-    expect(result.omitted.map((proc) => proc.pid)).toEqual(['P5', 'P6']);
-    expect(selectVisibleProcesses(sim, 2).visible.map((proc) => proc.pid)).toEqual([
+  it('keeps every process in creation order without an omission cap', () => {
+    const sim = makeProcesses(9);
+    const doc = buildSimulatePdf(snapshotOf(sim));
+    const table = findProcessTable(doc);
+    expect(table.table.body).toHaveLength(10);
+    expect(table.table.body.slice(1).map((row) => row[0].text)).toEqual([
       'P1',
       'P2',
+      'P3',
+      'P4',
+      'P5',
+      'P6',
+      'P7',
+      'P8',
+      'P9',
     ]);
+    expect(table.table.headerRows).toBe(1);
+    expect(table.table.keepWithHeaderRows).toBe(1);
+    expect(table.table.dontBreakRows).toBe(true);
   });
 
   it('formats ready queue FIFO order and caps very long queues', () => {
@@ -206,7 +220,7 @@ describe('pdfSimulate — empty initial simulation', () => {
       expect(text).toContain(visual.subtitle);
     }
     expect(text).toContain('Processes in Snapshot');
-    expect(text).toContain('0 shown · up to 4 processes in creation order.');
+    expect(text).toContain('0 processes in creation order · all processes included.');
     expect(text).toContain(
       'No processes in this simulation yet. Create a process or load the Guided Demo in Simulate mode.',
     );
@@ -233,6 +247,7 @@ describe('pdfSimulate — single created process', () => {
     expect(text).toContain('t=01 · 1 process · CPU: IDLE · Selected: P1 alpha');
     expect(text).toContain('CPU IDLE');
     expect(text).toContain('Empty');
+    expect(text).toContain('1 process in creation order · all processes included.');
     const table = findProcessTable(doc);
     expect(table).not.toBeNull();
     expect(table.table.widths).toEqual([36, 148, 104, '*']);
@@ -291,8 +306,9 @@ describe('pdfSimulate — four processes fit on one page', () => {
       'P4',
     ]);
     expect(text).toContain('t=04 · 4 processes · CPU: IDLE · Selected: P4 proc-4');
-    expect(text).toContain('4 shown · up to 4 processes in creation order.');
+    expect(text).toContain('4 processes in creation order · all processes included.');
     expect(text).not.toContain('Showing only');
+    expect(text).not.toContain('omitted');
     expect(text).toContain('RECENT EVENTS (LATEST 3 OF 4)');
     expect(text).toContain('t=04 · P4 · OK · None → create → New');
     expect(text).toContain('t=03 · P3 · OK · None → create → New');
@@ -300,6 +316,7 @@ describe('pdfSimulate — four processes fit on one page', () => {
     expect(text).not.toContain('t=01 · P1 · OK');
     expect(text).toContain('4 events · 4 accepted · 0 blocked');
     expect(doc.content).toHaveLength(7);
+    expect(collectObjects(doc.content, (node) => node.pageBreak !== undefined)).toHaveLength(0);
   });
 });
 
@@ -309,28 +326,35 @@ describe('pdfSimulate — Guided Demo fixture (>4 processes)', () => {
   const text = collectText(doc).join('\n');
   const table = findProcessTable(doc);
 
-  it('shows the first four processes in creation order and an explicit omission notice', () => {
-    expect(SIMULATE_PROCESS_LIMIT).toBe(4);
+  it('includes all six processes in creation order with no omission notice', () => {
     expect(table).not.toBeNull();
-    expect(table.table.body).toHaveLength(5);
+    expect(table.table.body).toHaveLength(7);
     expect(table.table.body.slice(1).map((row) => row[0].text)).toEqual([
       'P1',
       'P2',
       'P3',
       'P4',
+      'P5',
+      'P6',
     ]);
     expect(table.table.body.slice(1).map((row) => collectText(row[1])[0])).toEqual([
       'boot-check',
       'disk-io',
       'cpu-worker',
       'cache-sync',
+      'log-flush',
+      'net-probe',
     ]);
-    expect(text).toContain(
-      'Showing only 4 of 6 processes (2 omitted) — first 4 in creation order are shown.',
-    );
-    expect(text).toContain('4 shown · 2 omitted · up to 4 processes in creation order.');
-    expect(text).not.toContain('log-flush');
-    expect(text).not.toContain('net-probe');
+    expect(text).toContain('6 processes in creation order · all processes included.');
+    expect(text).not.toContain('Showing only');
+    expect(text).not.toContain('omitted');
+    expect(text).not.toContain('up to 4');
+    expect(text).toContain('log-flush');
+    expect(text).toContain('net-probe');
+    expect(table.table.headerRows).toBe(1);
+    expect(table.table.keepWithHeaderRows).toBe(1);
+    expect(table.table.dontBreakRows).toBe(true);
+    expect(doc.content.at(-1).unbreakable).toBe(true);
   });
 
   it('matches the guided demo snapshot values, CPU allocation, and Ready queue', () => {
@@ -345,7 +369,7 @@ describe('pdfSimulate — Guided Demo fixture (>4 processes)', () => {
     expect(text).toContain('Selected: P4 · cache-sync');
   });
 
-  it('renders each visible process with its state chip, flags, and important transitions', () => {
+  it('renders every process with its state chip, flags, and important transitions', () => {
     const visual = (state) => getStateVisual(state);
     const rows = table.table.body.slice(1);
     expect(collectText(rows[0][2])).toContain(`${visual('Terminated').code} · Terminated`);
@@ -370,6 +394,14 @@ describe('pdfSimulate — Guided Demo fixture (>4 processes)', () => {
       'cache-sync',
       'Selected · QUEUE #1 · HEAD',
     ]);
+
+    expect(collectText(rows[4][2])).toContain(`${visual('Ready').code} · Ready`);
+    expect(rows[4][3].text).toBe('None → create → New → admit → Ready');
+    expect(collectText(rows[4][1])).toEqual(['log-flush', 'QUEUE #2']);
+
+    expect(collectText(rows[5][2])).toContain(`${visual('New').code} · New`);
+    expect(rows[5][3].text).toBe('None → create → New');
+    expect(collectText(rows[5][1])).toEqual(['net-probe']);
   });
 
   it('summarizes all 16 events with only the latest three rows shown', () => {
@@ -397,8 +429,58 @@ describe('pdfSimulate — Guided Demo fixture (>4 processes)', () => {
     expect(feedbackText).toContain('Valid next: dispatch');
     expect(sim.lastFeedback.event).toBe('demo');
     expect(text).toContain('Guided demo loaded with 6 processes');
-    expect(doc.content).toHaveLength(8);
+    expect(doc.content).toHaveLength(7);
     expect(collectObjects(doc.content, (node) => node.pageBreak !== undefined)).toHaveLength(0);
+  });
+});
+
+describe('pdfSimulate — large process counts', () => {
+  const COUNT = 60;
+  const sim = makeProcesses(COUNT);
+  const doc = buildSimulatePdf(snapshotOf(sim));
+  const table = findProcessTable(doc);
+  const text = collectText(doc).join('\n');
+
+  it('includes every process without truncating, omitting, or capping the table', () => {
+    expect(table).not.toBeNull();
+    expect(table.table.body).toHaveLength(COUNT + 1);
+    const rows = table.table.body.slice(1);
+    expect(rows.map((row) => row[0].text)).toEqual(
+      Array.from({ length: COUNT }, (_, index) => `P${index + 1}`),
+    );
+    expect(rows.map((row) => collectText(row[1])[0])).toEqual(
+      Array.from({ length: COUNT }, (_, index) => `proc-${index + 1}`),
+    );
+    expect(rows.every((row) => row[3].text === 'None → create → New')).toBe(true);
+    expect(text).toContain(`${COUNT} processes in creation order · all processes included.`);
+    expect(text).not.toMatch(/Showing only|\bomitted\b|up to 4/);
+    expect(table.table.headerRows).toBe(1);
+    expect(table.table.keepWithHeaderRows).toBe(1);
+    expect(table.table.dontBreakRows).toBe(true);
+    expect(doc.content).toHaveLength(7);
+    expect(collectObjects(doc.content, (node) => node.pageBreak !== undefined)).toHaveLength(0);
+  });
+
+  it('keeps the metrics, lifecycle diagram, Ready queue, summary, and feedback alongside all processes', () => {
+    expect(text).toContain('CPU ALLOCATION');
+    expect(text).toContain('READY QUEUE');
+    expect(text).toContain('SNAPSHOT');
+    expect(text).toContain(`${formatTick(sim.tick)} · ${COUNT} processes`);
+    expect(text).toContain('Lifecycle Diagram');
+    for (const state of ALL_STATES) {
+      expect(text).toContain(getStateVisual(state).subtitle);
+    }
+    const summaryText = plainText(findPanelByLabel(doc, 'EVENT & HISTORY SUMMARY'));
+    expect(summaryText).toContain(`${COUNT} events · ${COUNT} accepted · 0 blocked`);
+    expect(summaryText).toContain(
+      `${COUNT} processes · ${COUNT} recorded history steps`,
+    );
+    expect(summaryText).toContain(`RECENT EVENTS (LATEST 3 OF ${COUNT})`);
+    expect(summaryText).toContain(`t=${String(COUNT).padStart(2, '0')} · P${COUNT} · OK · None → create → New`);
+    const feedbackText = plainText(findPanelByLabel(doc, 'LATEST KERNEL FEEDBACK'));
+    expect(feedbackText).toContain(`Process: P${COUNT} · proc-${COUNT}`);
+    expect(feedbackText).toContain('Event: create');
+    expect(feedbackText).toContain('State: New');
   });
 });
 
@@ -484,21 +566,19 @@ describe('pdfSimulate — duplicates, long names, many logs, long reasons', () =
     expect(text.match(/duplicate/g).length).toBeGreaterThanOrEqual(2);
   });
 
-  it('truncates a 28-character process name cleanly with an ellipsis', () => {
+  it('keeps a 28-character process name fully in the process table and truncates only compact summaries', () => {
     const name = 'A'.repeat(28);
     const sim = spawnProcess(createInitialSimulation(), name);
     const doc = buildSimulatePdf(snapshotOf(sim));
     const table = findProcessTable(doc);
     const tableName = collectText(table.table.body[1][1])[0];
-    expect(tableName).toBe(truncatePdfText(name, 26));
-    expect(tableName.endsWith('…')).toBe(true);
-    expect(tableName).not.toBe(name);
+    expect(tableName).toBe(name);
+    expect(tableName.endsWith('…')).toBe(false);
     expect(collectText(table.table.body[1][1])).toContain('Selected');
     const compactSections = [
       doc.content[0],
       doc.content[1],
       doc.content[2],
-      table,
     ].map((node) => collectText(node).join('\n'));
     expect(compactSections.join('\n')).toContain(truncatePdfText(name, 24));
     for (const section of compactSections) {
@@ -590,5 +670,71 @@ describe('pdfSimulate — duplicates, long names, many logs, long reasons', () =
     expect(text).toContain('EVENT & HISTORY SUMMARY');
     expect(text).toContain('LATEST KERNEL FEEDBACK');
     expect(text).not.toMatch(/\bnull\b|\bundefined\b/);
+  });
+});
+
+const require = createRequire(import.meta.url);
+const pdfMake = require('pdfmake');
+const fontFile = (name) =>
+  fileURLToPath(new URL(`../src/assets/fonts/${name}`, import.meta.url));
+
+pdfMake.setFonts({
+  IBMPlexSans: {
+    normal: fontFile('IBMPlexSans-Regular.ttf'),
+    bold: fontFile('IBMPlexSans-Bold.ttf'),
+    italics: fontFile('IBMPlexSans-Regular.ttf'),
+    bolditalics: fontFile('IBMPlexSans-Bold.ttf'),
+  },
+  JetBrainsMono: {
+    normal: fontFile('JetBrainsMono-Regular.ttf'),
+    bold: fontFile('JetBrainsMono-Bold.ttf'),
+    italics: fontFile('JetBrainsMono-Regular.ttf'),
+    bolditalics: fontFile('JetBrainsMono-Bold.ttf'),
+  },
+});
+pdfMake.setLocalAccessPolicy(() => true);
+pdfMake.setUrlAccessPolicy(() => false);
+
+async function renderPdf(docDefinition) {
+  const prepared = applyPdfWordBreaks(docDefinition);
+  const buffer = await pdfMake
+    .createPdf(prepared, { ...PDF_CREATE_OPTIONS })
+    .getBuffer();
+  const raw = buffer.toString('latin1');
+  const pages = (raw.match(/\/Type\s*\/Page\b/g) ?? []).length;
+  const mediaBoxes = [...raw.matchAll(/\/MediaBox\s*\[([^\]]+)\]/g)].map((match) =>
+    match[1].trim(),
+  );
+  return { pages, mediaBoxes: [...new Set(mediaBoxes)] };
+}
+
+describe('pdfSimulate — rendered page counts and orientations', () => {
+  it('renders 0, 1, and 4 processes on one portrait A4 page', async () => {
+    for (const count of [0, 1, 4]) {
+      const sim = count === 0 ? createInitialSimulation() : makeProcesses(count);
+      const rendered = await renderPdf(buildSimulatePdf(snapshotOf(sim)));
+      expect(rendered.pages, `${count} processes`).toBe(1);
+      expect(rendered.mediaBoxes).toEqual(['0 0 595.28 841.89']);
+    }
+  });
+
+  it('uses additional pages for the 6-process Guided Demo and large process counts', async () => {
+    const demo = await renderPdf(buildSimulatePdf(snapshotOf(createGuidedDemo())));
+    expect(demo.pages).toBeGreaterThan(1);
+    expect(demo.mediaBoxes).toEqual(['0 0 595.28 841.89']);
+
+    const large = await renderPdf(buildSimulatePdf(snapshotOf(makeProcesses(100))));
+    expect(large.pages).toBeGreaterThan(demo.pages);
+    expect(large.mediaBoxes).toEqual(['0 0 595.28 841.89']);
+  });
+
+  it('keeps Learn Map on exactly one landscape A4 page and Story Mode on one portrait A4 page', async () => {
+    const learn = await renderPdf(buildLearnMapPdf());
+    expect(learn.pages).toBe(1);
+    expect(learn.mediaBoxes).toEqual(['0 0 841.89 595.28']);
+
+    const story = await renderPdf(buildStoryPdf());
+    expect(story.pages).toBe(1);
+    expect(story.mediaBoxes).toEqual(['0 0 595.28 841.89']);
   });
 });
