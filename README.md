@@ -11,7 +11,7 @@
 - Harshit Singhi
 - Aanchal Gupta
 
-**Live demo:** https://kushagra31-coder.github.io/Process-State-Transition-Simulator/
+**Live demo:** https://bhagyesh-jain.github.io/Process-State-Transition-Simulator/ (mirror: https://kushagra31-coder.github.io/Process-State-Transition-Simulator/)
 **Repository:** https://github.com/kushagra31-coder/Process-State-Transition-Simulator
 **Original team repository:** https://github.com/bhagyesh-jain/Process-State-Transition-Simulator
 
